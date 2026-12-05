@@ -148,17 +148,21 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: cent
   .step { grid-template-columns: 1fr; }
 }
 
-/* التواصل */
+/* التواصل: كل أيقونة بلون تطبيقها */
 .social { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.social a { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); transition: border-color .2s; }
+.social a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg2); border: 1px solid var(--line); transition: border-color .2s; }
 .social a:hover { border-color: rgba(91, 130, 255, .45); }
-.social svg { width: 24px; height: 24px; flex: none; color: #a9bfff; }
+.si { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; flex: none; font-style: normal; }
+.si svg { width: 22px; height: 22px; }
+.si.tt { background: #000; border: 1px solid rgba(255, 255, 255, .12); }
+.si.sc { background: #FFFC00; }
+.si.ml { background: #EA4335; }
 .social span { display: flex; flex-direction: column; font-weight: 600; font-size: 15px; }
 .social small { color: var(--muted); font-weight: 400; font-size: 13px; direction: ltr; text-align: right; }
-.mini { display: flex; gap: 10px; }
-.mini a { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: var(--muted); }
-.mini a:hover { color: var(--text); }
-.mini svg { width: 19px; height: 19px; }
+.mini { display: flex; gap: 8px; }
+.mini a { display: block; }
+.mini .si { width: 34px; height: 34px; border-radius: 10px; }
+.mini .si svg { width: 18px; height: 18px; }
 .mini span { display: none; }
 
 /* كل تطبيق بلون أيقونته */
