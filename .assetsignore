@@ -1,5 +1,6 @@
 wrangler.jsonc
 .assetsignore
+worker
 .git
 .github
 README.md
