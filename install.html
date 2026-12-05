@@ -10,8 +10,8 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#070a12">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=13ce62b7">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="stylesheet" href="assets/style.css?v=e53492df">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -35,12 +35,14 @@
 </div>
 <h2>التحديث لإصدار جديد</h2>
 <p>نزّل الملف الجديد من نفس الصفحة وثبّته فوق القديم بنفس الخطوات. بياناتك تبقى ما تنحذف. لا تحذف التطبيق قبل التحديث، لأن الحذف يمسح بياناته.</p>
+<div class="note" id="official"><b>تنبيه لمرة وحدة — التوقيع الرسمي:</b> من الإصدارات «نظامي 1.1» و«وضع السيارة 1.2» و«شاشة البيت 1.1.0» صارت التطبيقات موقّعة بتوقيع رسمي جديد. إذا عندك نسخة أقدم بيرفض الجهاز التحديث فوقها، فسوّ كذا مرة وحدة بس:
+<ul><li>من داخل التطبيق: صدّر <b>نسخة احتياطية</b> (في «نظامي» و«وضع السيارة» من الإعدادات).</li><li>احذف التطبيق القديم، وثبّت الجديد من هنا.</li><li>استعد النسخة الاحتياطية من الإعدادات. والتحديثات بعدها بتثبت فوق بعض عادي.</li></ul></div>
 <h2>أسئلة شائعة</h2>
 <div class="faq">
 <details><summary>هل التطبيقات آمنة؟</summary><p>التطبيقات ما تتصل بالإنترنت أصلًا، وما فيها إعلانات ولا حسابات ولا جمع بيانات. «نظامي» ما يطلب أي صلاحية، و«وضع السيارة» يطلب البلوتوث عشان قطعة OBD، والموقع إذا جهازك فيه GPS، والإشعارات للتنبيهات.</p></details>
 <details><summary>ليش ما هي في متجر قوقل بلاي؟</summary><p>التطبيقات مشاريع شخصية مجانية، والتنزيل المباشر أبسط. ممكن تنزل في المتجر مستقبلًا.</p></details>
 <details><summary>طلع لي «تم حظر التطبيق» أو «لم يتم تثبيت التطبيق»</summary><p>تأكد إن عندك مساحة كافية وإن إصدار أندرويد 8 أو أحدث. إذا كان عندك إصدار قديم من التطبيق بتوقيع مختلف، احذفه أول (بعد ما تاخذ نسخة احتياطية من الإعدادات) ثم ثبّت الجديد.</p></details>
-<details><summary>كيف أتأكد إن الملف سليم ومو معدّل؟</summary><p>كل صفحة تطبيق فيها بصمة SHA-256 للملف. تقدر تقارنها ببصمة الملف اللي نزّلته بأي تطبيق يحسب البصمات.</p></details>
+<details><summary>كيف أتأكد إن الملف سليم ومو معدّل؟</summary><p>كل صفحة تطبيق فيها بصمة SHA-256 للملف. تقدر تقارنها ببصمة الملف اللي نزّلته بأي تطبيق يحسب البصمات.</p><p>وكل تطبيقات أندرويد موقّعة بشهادة رسمية وحدة، وهذي بصمتها (SHA-256). أي ملف بشهادة غيرها ما هو مني:</p><div class="hash">84:01:95:52:48:E1:99:78:C2:4C:B3:BB:EC:D5:46:E8:11:2A:3E:0E:50:45:C7:70:89:79:83:D6:29:BE:8F:47</div></details>
 <details><summary>يشتغل على الآيفون؟</summary><p>لا، التطبيقات لأندرويد فقط.</p></details>
 </div>
 </div>
