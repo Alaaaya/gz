@@ -170,3 +170,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: cent
 .btn.niz { background: linear-gradient(135deg, #5b82ff, #1a3ab8); }
 .icon.car { box-shadow: 0 6px 18px rgba(34, 64, 143, .5); }
 .icon.niz { box-shadow: 0 6px 18px rgba(91, 130, 255, .4); }
+
+/* شاشة البيت (التلفزيون): ذهبي على أخضر داكن */
+.icon.tv { background: linear-gradient(135deg, #13504c, #0b2424); border: 1px solid rgba(214, 178, 96, .3); box-shadow: 0 6px 18px rgba(19, 80, 76, .5); }
+.btn.tv { background: linear-gradient(135deg, #1a6a64, #0b2c2a); border: 1px solid rgba(214, 178, 96, .35); color: #f3dcae; box-shadow: 0 8px 22px rgba(19, 80, 76, .45); }
+.btn.tv.lg { background: linear-gradient(135deg, #a50034, #4a0018); border-color: rgba(255, 255, 255, .18); color: #fff; box-shadow: 0 8px 22px rgba(165, 0, 52, .35); }
+.subh { font-size: 18px; margin: 26px 0 12px; }
+.subh small { font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 400; font-size: 14px; color: var(--muted); margin-right: 8px; }
