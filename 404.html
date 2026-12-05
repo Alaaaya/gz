@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:">
+<title>جاري التحويل | تطبيقات GZ</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070a12;color:#eef2ff;font-family:sans-serif;text-align:center;padding:24px}
+a{color:#7fa6ff;font-weight:700}p{font-size:20px;line-height:1.8}</style></head>
+<body><div><p id="m">الرابط فيه خطأ بسيط… جاري تحويلك للصحيح.</p>
+<p>رابط «شاشة البيت» لأندرويد TV:<br><a href="/gz/tv.apk" dir="ltr">gzaazi20-dotcom.github.io/gz/tv.apk</a><br><a href="/gz/homescreen.html">صفحة شاشة البيت</a></p></div>
+<script>
+(function(){
+  var p = decodeURIComponent(location.pathname).toLowerCase().replace(/^\/gz\/?/, '');
+  var to = '/gz/';
+  if (/htm/.test(p)) to = /(home|tv|screen)/.test(p) ? '/gz/homescreen.html' : /car/.test(p) ? '/gz/carmode.html' : /niz/.test(p) ? '/gz/nizami.html' : /inst/.test(p) ? '/gz/install.html' : '/gz/';
+  else if (/(ipk|lg|webos)/.test(p)) to = '/gz/downloads/HomeScreen-LG.ipk';
+  else if (/(apk|andr|home|screen|tv|down|dow|d0w)/.test(p)) to = '/gz/tv.apk';
+  location.replace(to);
+})();
+</script></body></html>
