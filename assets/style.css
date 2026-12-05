@@ -147,3 +147,16 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: cent
   section { padding: 40px 0; }
   .step { grid-template-columns: 1fr; }
 }
+
+/* التواصل */
+.social { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.social a { display: flex; align-items: center; gap: 16px; padding: 20px; border-radius: 18px; background: var(--bg2); border: 1px solid var(--line); transition: border-color .2s; }
+.social a:hover { border-color: rgba(91, 130, 255, .45); }
+.social svg { width: 30px; height: 30px; flex: none; color: #a9bfff; }
+.social span { display: flex; flex-direction: column; font-weight: 600; font-size: 17px; }
+.social small { color: var(--muted); font-weight: 400; font-size: 14px; direction: ltr; text-align: right; }
+.mini { display: flex; gap: 10px; }
+.mini a { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); color: var(--muted); }
+.mini a:hover { color: var(--text); }
+.mini svg { width: 19px; height: 19px; }
+.mini span { display: none; }
