@@ -134,6 +134,11 @@ export default {
       }
     }
 
+    // links.gzaii.com: الصفحة الرئيسية هي صفحة روابط البايو (links.html)، وباقي المسارات نفس الموقع
+    if (url.hostname === "links.gzaii.com" && url.pathname === "/") {
+      return env.ASSETS.fetch(new Request(new URL("/links", url), req));
+    }
+
     const res = await env.ASSETS.fetch(req);
     const app = FILES[url.pathname];
     if (app && (res.status === 200 || res.status === 206) && countable(req)) {
