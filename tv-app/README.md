@@ -1,0 +1,13 @@
+This private Android TV build keeps package com.naif.homescreen and uses version 1.2.3, code 7. The bundled UI keeps the original app design and other cities.
+
+The default mosque is جامع الرحمة - مولهايم. The fixed MAWAQIT source is https://mawaqit.net/de/m/arrahma-mulheim with its exact canonical redirect allowed. Dated calendar rows take precedence over the public page's sometimes stale daily times. The full calendar is cached locally. The app refreshes at launch, on return to foreground, on connectivity restoration, every fifteen minutes, and after the Berlin calendar date changes. The existing astronomical calculation remains available if there is no usable cached calendar. A calendar is never reused in another year.
+
+A fixed native HTTPS route avoids relaxing WebView CORS or file access. Remote HTML is never evaluated. Fetches have size and time limits. The configuration is validated as JSON before parsing. There is no configurable proxy destination.
+
+Eleven adhan voices are bundled as uncompressed offline MP3 assets. Settings support enabling sound, choosing a voice and previewing it. Selection previews stop after fifteen seconds. At a prayer-time crossing, the existing visual overlay starts the selected full recording. The app must remain open and visible for this behavior. Leaving it stops audio. This change does not add an Android background alarm service.
+
+The original release signing key was unavailable. This build uses a separate private key. Installing it over the original signed app requires uninstalling the original first, which clears local settings. Subsequent builds can update this private build using the same private key. Never commit the keystore or its password.
+
+The executable build.sh rebuilds from an explicit original APK, verifies its original SHA256, overlays the included source, compiles the two native helpers, injects the new dex, aligns and signs the APK. It requires apktool 3.0.3, Java, Python 3, zip, Android platform 36 and build tools 36.0.0. Provide ORIGINAL_APK, APKTOOL_JAR, ANDROID_SDK_ROOT, KEYSTORE, KEYSTORE_PASS_FILE and OUT_APK as environment variables. The signing alias is gz-tv.
+
+The JavaScript test runner is tests/prayer.test.cjs. Pass the original APK's extracted assets directory to it. The native tests in tests/NativePrayerTest.java run with Android platform classes and the compiled helpers on an Android emulator. Verification also includes installation and launch, the actual mosque feed, all eleven local audio previews and a simulated prayer-time crossing with the visual overlay and native MediaPlayer output. Physical television testing has not been performed.
