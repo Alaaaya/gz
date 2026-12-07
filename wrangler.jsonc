@@ -1,5 +1,5 @@
 {
-  // موقع GZ على gzaii.com: ملفات ثابتة + عدّاد تنزيلات صغير (worker/index.js)
+  // موقع GZ على gzaii.com: ملفات ثابتة + عدّاد تنزيلات + تفعيل أكواد وضع السيارة (worker/index.js)
   "name": "gzaii",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
@@ -10,6 +10,6 @@
     "html_handling": "auto-trailing-slash",
     "run_worker_first": ["/tv.apk", "/downloads/*", "/api/*"]
   },
-  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }]
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }, { "name": "LICENSES", "class_name": "Licenses" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }, { "tag": "v2", "new_sqlite_classes": ["Licenses"] }]
 }
