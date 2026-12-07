@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>شاشة البيت</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- الرئيسية -->
+  <section class="scr fill" id="home">
+    <div class="bgsmall" id="hbg"></div>
+    <div class="shade fill"></div>
+    <div class="top">
+      <div class="hello" id="hello"></div>
+      <div class="chips">
+        <div class="chip" id="wx"></div>
+        <div class="chip" id="net"></div>
+        <div class="chip btn" data-f id="gear" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="#eef2ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></div>
+      </div>
+    </div>
+    <div class="clock"><div class="t" id="clk"></div><div class="d" id="dates"></div></div>
+    <div class="pray" id="pray"></div>
+    <div class="sec" style="top:590px"><h3>تطبيقاتك</h3><div class="apps" id="apps"></div></div>
+    <div class="sec" style="top:850px"><div class="now" id="cards"></div></div>
+    <div class="hint"><i class="ltr">◀ ▶</i>للتنقل<i>OK</i>للفتح<i>رجوع</i>اللوحة الجدارية</div>
+  </section>
+
+  <!-- اللوحة الجدارية: طبقتان تتبادلان بتلاشٍ هادئ -->
+  <section class="scr fill" id="art">
+    <div class="lay fill" id="layA"></div>
+    <div class="lay fill" id="layB"></div>
+    <div class="fshade fill" id="fshade"></div>
+    <div class="plate" id="plate"><div class="ttl" id="aname"></div><div class="pr" id="apr"></div><div class="tm" id="atm"></div></div>
+    <div class="dim fill" id="dim"></div>
+    <div class="artinfo" id="artinfo"><span><i class="ltr">◀ ▶</i>تغيير اللوحة<i>▲</i>اختيار لوحة<i>OK</i>الرئيسية</span></div>
+  </section>
+
+  <!-- اختيار اللوحة -->
+  <section class="scr fill page" id="pick">
+    <h1>اللوحة الجدارية</h1>
+    <p class="sub">اختر لوحة تزيّن الشاشة وقت ما أحد يتفرج، وتتبدّل تلقائيًا.</p>
+    <div class="back"><i>رجوع</i>الرئيسية</div>
+    <div class="tabs" id="ptabs"></div>
+    <div class="scroll" id="pscroll"><div class="grid" id="pgrid"></div></div>
+    <div class="opts" id="popts"></div>
+  </section>
+
+  <!-- كل التطبيقات -->
+  <section class="scr fill page" id="allapps">
+    <h1>التطبيقات</h1>
+    <p class="sub" id="asub"></p>
+    <div class="back"><i>رجوع</i>الرئيسية</div>
+    <div class="tabs" id="atabs"></div>
+    <div class="scroll" id="ascroll"><div class="agrid" id="agrid"></div></div>
+  </section>
+
+  <!-- الأذكار -->
+  <section class="scr fill" id="adhkar">
+    <div class="bgsmall" id="dbg"></div>
+    <div class="page" style="background:transparent">
+      <h1 id="dtitle"></h1>
+      <div class="back"><i>رجوع</i>الرئيسية</div>
+      <div class="tabs" id="dtabs" style="top:150px"></div>
+    </div>
+    <div class="dbox" data-f id="dbox"><div class="txt" id="dtxt"></div></div>
+    <div class="dcount"><span id="dpos"></span><div class="ring" id="dring"></div><span>OK للعدّ · <span class="ltr">◀ ▶</span> للتنقل</span></div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section class="scr fill page" id="settings">
+    <h1>الإعدادات</h1>
+    <p class="sub"><span class="ltr">◀ ▶</span> لتغيير القيمة · OK للفتح</p>
+    <div class="back"><i>رجوع</i>الرئيسية</div>
+    <div class="scroll" id="sscroll" style="top:200px;bottom:40px"><div class="sgrid" id="sgrid"></div></div>
+  </section>
+
+  <!-- نافذة عامة -->
+  <div class="modal fill" id="modal"><div class="mbox" id="mbox"></div></div>
+
+  <!-- تنبيه دخول وقت الصلاة -->
+  <div class="adhan fill" id="adhan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#e9c98a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c2.5 2 4 3.6 4 6H8c0-2.4 1.5-4 4-6zM6 22V12a6 6 0 0 1 12 0v10M3 22h18M10 22v-4a2 2 0 0 1 4 0v4M4 22V9M20 22V9M4 9l0-2M20 9l0-2"/></svg>
+    <div class="a1">حان الآن وقت</div>
+    <div class="a2" id="adhanName"></div>
+    <div class="a3" id="adhanSub"></div>
+    <div class="mbtn pri hot" data-f id="adhanOk">حسنًا</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="boot fill" id="boot">شاشة البيت</div>
+</div>
+
+<input type="file" id="filepick" accept="image/*" multiple style="display:none">
+<script src="adhan.js"></script>
+<script src="places.js"></script>
+<script src="prayer.js"></script>
+<script src="mawaqit.js"></script>
+<script src="art.js"></script>
+<script src="adhkar.js"></script>
+<script src="photos.js"></script>
+<script src="platform.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
