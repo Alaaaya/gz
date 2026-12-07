@@ -20,7 +20,7 @@ const CATS = ['الكل', 'إسلامية', 'صحراء وطبيعة', 'تراث
 const DEF = {
   city: 'de-arrahma-mulheim', place: null, cityOk: true, method: 'auto', asr: 'auto', clock: 'city', h24: false, hijriAdj: 0,
   interval: 15, source: 'الكل', plate: 'small', motion: true, nightDim: true,
-  idle: 5, alert: 'both', sound: true, msg: '', favs: null, cur: null,
+  idle: 5, alert: 'both', sound: true, adhanSound: true, adhanVoice: 0, msg: '', favs: null, cur: null,
 };
 const S = (function () {
   let s = {};
@@ -742,7 +742,9 @@ const OPTS = {
   nightDim: { label: 'إضاءة خافتة بالليل', short: 'بعد العشاء', hint: 'بعد العشاء بنصف ساعة', values: () => [true, false], text: (v) => (v ? 'تشغيل' : 'إيقاف') },
   idle: { label: 'اللوحة تلقائيًا', hint: 'إذا ما أحد استخدم الريموت', values: () => [2, 5, 10, 15, 30, 0], text: (v) => (v === 0 ? 'أبدًا' : 'بعد ' + v + ' دقائق') },
   alert: { label: 'تنبيه الصلاة', values: () => ['both', 'adhan', 'off'], text: (v) => ({ both: 'قبلها بـ10 دقائق وعند الوقت', adhan: 'عند دخول الوقت', off: 'إيقاف' }[v]) },
-  sound: { label: 'صوت التنبيه', values: () => [true, false], text: (v) => (v ? 'نغمة هادئة' : 'بدون صوت') },
+  adhanSound: { label: 'صوت الأذان', hint: 'عند دخول وقت الصلاة، بدون إنترنت', values: () => [true, false], text: (v) => (v ? 'تشغيل' : 'إيقاف') },
+  adhanVoice: { label: 'المؤذن', hint: 'OK للاختيار والاستماع لمدة 15 ثانية', values: () => [S.adhanVoice], text: () => AdhanSound.names[S.adhanVoice] || AdhanSound.names[0], open: chooseAdhanVoice },
+  sound: { label: 'نغمة التذكير قبل الصلاة', values: () => [true, false], text: (v) => (v ? 'نغمة هادئة' : 'بدون صوت') },
 };
 function optLabel(k) { return OPTS[k].text(S[k]); }
 function cycle(k, d) {
@@ -751,6 +753,8 @@ function cycle(k, d) {
   if (i < 0) i = 0;
   S[k] = vals[(i + d + vals.length) % vals.length];
   save();
+  if (k === 'adhanSound' && !S.adhanSound) AdhanSound.stop();
+  if (k === 'alert' && S.alert === 'off') AdhanSound.stop();
   if (k === 'city') { loadWeather(); }
   if (k === 'clock') evCache.day = -1;
   if (k === 'idle' || k === 'interval') lastInput = Date.now();
@@ -834,6 +838,7 @@ function openModal(html, onReady) {
   setFocus(list[0]);
 }
 function closeModal() {
+  AdhanSound.stopPreview();
   $('modal').classList.remove('on');
   modalOpen = null;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -975,6 +980,54 @@ function toast(text, ms) {
   toastTimer = setTimeout(() => { $('toast').classList.remove('on'); toastTimer = null; }, ms || 3500);
 }
 
+// ===================== الأذان المحلي =====================
+const AdhanSound = (function () {
+  const names = ['الأذان 1', 'الأذان 2', 'الأذان 3', 'الأذان 4', 'الأذان 5',
+    'القدس الشريف', 'مشاري العفاسي (فجر)', 'مكة (فجر)', 'المدينة المنورة', 'عبد الباسط', 'محمد جازي'];
+  let audio = null, preview = false, timer = null;
+  function stop() {
+    clearTimeout(timer); timer = null; preview = false;
+    if (window.PrayerAudio) { try { window.PrayerAudio.stop(); } catch (e) { /* الواجهة الأصلية */ } }
+    if (audio) { audio.pause(); audio.src = ''; audio = null; }
+  }
+  function play(index, isPreview) {
+    stop();
+    index = Number.isInteger(index) && index >= 0 && index < names.length ? index : 0;
+    preview = !!isPreview;
+    if (window.PrayerAudio) {
+      try { window.PrayerAudio.play(index, preview); return; } catch (e) { /* مسار المتصفح */ }
+    }
+    const file = index === 0 ? 'adhan.mp3' : 'adhan_' + (index + 1) + '.mp3';
+    audio = new Audio('adhan/' + file);
+    audio.play().catch(() => toast('تعذر تشغيل الصوت'));
+    if (preview) timer = setTimeout(stop, 15000);
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
+  return { names, play, stop, stopPreview() { if (preview) stop(); } };
+})();
+function chooseAdhanVoice() {
+  openModal('<h2>اختر المؤذن</h2><p>OK يحفظ الاختيار ويشغّل معاينة لمدة 15 ثانية. رجوع لإيقافها.</p>' +
+    '<div class="mscroll"><div class="cgrid" id="voices"></div></div><div class="mbtns" id="voiceBtns"></div>', (box) => {
+    AdhanSound.names.forEach((name, index) => {
+      const row = document.createElement('span');
+      row.setAttribute('data-f', '');
+      row.textContent = name;
+      if (index === S.adhanVoice) row.className = 'sel';
+      row.onok = () => {
+        S.adhanVoice = index; save();
+        Array.prototype.forEach.call(box.querySelectorAll('#voices span'), (item) => item.classList.remove('sel'));
+        row.classList.add('sel');
+        AdhanSound.play(index, true);
+      };
+      box.querySelector('#voices').appendChild(row);
+    });
+    box.querySelector('#voiceBtns').appendChild(btn('إيقاف المعاينة', false, AdhanSound.stop));
+    box.querySelector('#voiceBtns').appendChild(btn('تم', true, closeModal));
+  });
+  const selected = $('mbox').querySelector('#voices .sel');
+  if (selected) setFocus(selected);
+}
+
 // ===================== تنبيه الصلاة =====================
 const alerted = {};
 let adhanTimer = null;
@@ -1004,11 +1057,12 @@ function showAdhan(name) {
   $('adhan').classList.add('on');
   if (modalOpen === 'modal') closeModal();
   modalOpen = 'adhan';
-  chime();
+  if (S.adhanSound) AdhanSound.play(S.adhanVoice, false);
   clearTimeout(adhanTimer);
-  adhanTimer = setTimeout(closeAdhan, 3 * 60000);
+  adhanTimer = setTimeout(closeAdhan, 10 * 60000);
 }
 function closeAdhan() {
+  AdhanSound.stop();
   $('adhan').classList.remove('on');
   modalOpen = null;
   clearTimeout(adhanTimer);

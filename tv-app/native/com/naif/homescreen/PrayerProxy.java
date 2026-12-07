@@ -100,8 +100,17 @@ public final class PrayerProxy {
                 else if (c == '\\') escaped = true;
                 else if (c == '"') quoted = false;
             } else if (c == '"') quoted = true;
-            else if (c == '{') depth++;
-            else if (c == '}' && --depth == 0) return new JSONObject(html.substring(start, i + 1));
+            else if (c == '{') { if (++depth > 64) throw new IllegalArgumentException("Depth limit"); }
+            else if (c == '}' && --depth == 0) {
+                String json = html.substring(start, i + 1);
+                try (android.util.JsonReader reader = new android.util.JsonReader(new java.io.StringReader(json))) {
+                    reader.setLenient(false);
+                    reader.skipValue();
+                    if (reader.peek() != android.util.JsonToken.END_DOCUMENT)
+                        throw new IllegalArgumentException("Trailing content");
+                }
+                return new JSONObject(json);
+            }
         }
         throw new IllegalArgumentException("Incomplete configuration");
     }
