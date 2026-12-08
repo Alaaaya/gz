@@ -51,3 +51,6 @@ html, body { overflow: auto; }
 .compact .cgrid span { font-size: 25px; padding: 22px 14px; white-space: normal; }
 .compact .mbtns { flex-wrap: wrap; }
 .compact .mbtn { font-size: 23px; padding: 16px 20px; margin-bottom: 16px; }
+
+/* Larger prayer widgets move the rows below them instead of covering them. */
+#home { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }

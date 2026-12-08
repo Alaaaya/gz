@@ -20,7 +20,7 @@ cp "$here/native/MainActivity\$1.smali" "$work/decoded/smali/com/naif/homescreen
 python3 - "$work/decoded/apktool.yml" <<'PY'
 import pathlib,sys
 p=pathlib.Path(sys.argv[1])
-s=p.read_text().replace('versionCode: 6','versionCode: 9').replace('versionName: 1.2.2','versionName: 1.2.5')
+s=p.read_text().replace('versionCode: 6','versionCode: 10').replace('versionName: 1.2.2','versionName: 1.2.6')
 if '\n- mp3\n' not in s:s+='\n- mp3\n'
 p.write_text(s)
 PY

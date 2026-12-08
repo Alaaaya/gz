@@ -19,7 +19,7 @@ const CATS = ['الكل', 'إسلامية', 'صحراء وطبيعة', 'تراث
 // ===================== الإعدادات =====================
 const DEF = {
   city: 'de-arrahma-mulheim', place: null, cityOk: true, method: 'auto', asr: 'auto', clock: 'city', h24: false, hijriAdj: 0,
-  homeStyle: '1', interval: 15, source: 'الكل', plate: 'small', motion: true, nightDim: true,
+  homeStyle: '1', prayerWidth: 'normal', prayerHeight: 'normal', interval: 15, source: 'الكل', plate: 'small', motion: true, nightDim: true,
   idle: 5, alert: 'both', sound: true, adhanSound: true, adhanVoice: 0, msg: '', favs: null, cur: null,
 };
 const S = (function () {
@@ -92,6 +92,7 @@ function fit() {
   stage.style.width = width + 'px';
   stage.style.height = (compact ? H / s : 1080) + 'px';
   stage.style.transform = 'translate(' + ((W - width * s) / 2) + 'px,' + (compact ? 0 : (H - 1080 * s) / 2) + 'px) scale(' + s + ')';
+  requestAnimationFrame(applyPrayerWidgetSize);
 }
 window.addEventListener('resize', fit);
 fit();
@@ -423,7 +424,55 @@ function renderPray(now) {
   $('pray').innerHTML = '<div class="k">الصلاة القادمة · ' + esc(S.homeStyle === '2' && c.id === Mawaqit.placeId ? 'جامع الرحمة · مولهايم' : c.name) + (c.id === Mawaqit.placeId ? ' · ' + (Mawaqit.times(startOfDay(now), c) ? 'MAWAQIT' : 'حساب محلي') : '') + '</div>' +
     (np ? '<div class="n">' + np.name + ' ' + fmtTime(np.time) + '</div><div class="c">' + fmtLeft(np.minutes) + '</div>' : '') +
     '<div class="row">' + row + '</div>';
+  applyPrayerWidgetSize();
   return np;
+}
+
+const WIDGET_SIZES = ['small', 'normal', 'large', 'xlarge'];
+const WIDGET_LABELS = { small: 'صغير', normal: 'عادي', large: 'كبير', xlarge: 'كبير جداً' };
+function widgetSize(value) { return WIDGET_SIZES.indexOf(value) < 0 ? 'normal' : value; }
+function applyPrayerWidgetSize() {
+  const home = $('home'), widget = $('pray');
+  if (!widget || !home.classList.contains('on')) return;
+  const wi = WIDGET_SIZES.indexOf(widgetSize(S.prayerWidth));
+  const hi = WIDGET_SIZES.indexOf(widgetSize(S.prayerHeight));
+  const compact = stage.classList.contains('compact');
+  const wf = [0.75, 1, 1.15, 1.3][wi], hf = [0.8, 1, 1.25, 1.5][hi];
+  const width = compact ? 544 * [0.8, 0.9, 0.95, 1][wi] : (S.homeStyle === '2' ? 900 : 520) * wf;
+  const font = Math.max(0.8, Math.min(1.22, Math.sqrt(wf * hf)));
+  widget.style.width = width + 'px';
+  widget.style.minHeight = (compact ? 290 : 320) * hf + 'px';
+  widget.style.padding = (compact ? 20 : 24) * font + 'px';
+  widget.style.display = 'flex';
+  widget.style.flexDirection = 'column';
+  widget.style.justifyContent = 'center';
+  widget.style.marginLeft = compact ? 'auto' : '';
+  widget.style.marginRight = compact ? 'auto' : '';
+  const sizes = { '.k': 22, '.n': compact ? 44 : 54, '.c': 26, '.row': 19, '.row b': 21 };
+  Object.keys(sizes).forEach((selector) => {
+    widget.querySelectorAll(selector).forEach((el) => { el.style.fontSize = sizes[selector] * font + 'px'; });
+  });
+  const heading = widget.querySelector('.k');
+  if (heading) heading.style.whiteSpace = 'normal';
+  const row = widget.querySelector('.row');
+  if (row) { row.style.height = 'auto'; row.style.padding = '16px 0 0'; }
+  const clock = home.querySelector('.clock');
+  if (compact) {
+    clock.style.width = '';
+    clock.querySelector('.t').style.fontSize = '';
+    clock.querySelector('.d').style.fontSize = '';
+    return;
+  }
+  const freeWidth = 1728 - width - 48;
+  clock.style.width = freeWidth + 'px';
+  clock.querySelector('.t').style.fontSize = Math.min(168, freeWidth * 0.24) + 'px';
+  clock.querySelector('.d').style.fontSize = Math.min(30, freeWidth * 0.045) + 'px';
+  const apps = $('apps').parentElement, cards = $('cards').parentElement;
+  apps.style.top = Math.max(590, widget.offsetTop + widget.offsetHeight + 42, clock.offsetTop + clock.offsetHeight + 42) + 'px';
+  cards.style.top = Math.max(850, apps.offsetTop + apps.offsetHeight + 42) + 'px';
+  const hint = home.querySelector('.hint');
+  hint.style.top = Math.max(1020, cards.offsetTop + cards.offsetHeight + 30) + 'px';
+  hint.style.bottom = 'auto';
 }
 
 // المناسبات القادمة (تُحسب مرة في اليوم)
@@ -448,14 +497,48 @@ function events(now) {
   evCache = { day, list };
   return list;
 }
-function eventText(now) {
-  const h = hij(now);
-  const list = events(now);
-  if (!list.length) return ['المناسبات', ''];
-  if (evIdx === 0 && h.m === 9 && !(h.d === 1 && list[0].days === 0)) return ['رمضان كريم', 'اليوم ' + h.d + ' رمضان'];
+// One occasion state powers both home styles, including Ramadan greetings.
+function eventState(now) {
+  const h = hij(now), list = events(now);
+  if (!list.length) return { name: '', days: null, text: ['المناسبات', ''] };
+  if (evIdx === 0 && h.m === 9 && !(h.d === 1 && list[0].days === 0)) {
+    return { name: 'رمضان', days: 0, ramadanDay: h.d, text: ['رمضان كريم', 'اليوم ' + h.d + ' رمضان'] };
+  }
   const ev = list[evIdx % list.length];
-  if (ev.days === 0) return ['اليوم ' + ev.name, ev.name === 'رمضان' ? 'رمضان كريم' : 'كل عام وأنتم بخير'];
-  return [ev.name + ' ' + fmtDays(ev.days), 'OK للمناسبة التالية'];
+  return { name: ev.name, days: ev.days, text: ev.days === 0 ?
+    ['اليوم ' + ev.name, ev.name === 'رمضان' ? 'رمضان كريم' : 'كل عام وأنتم بخير'] :
+    [ev.name + ' ' + fmtDays(ev.days), 'OK للمناسبة التالية'] };
+}
+function eventText(now) { return eventState(now).text; }
+
+const EVENT_PHOTOS = {
+  'رمضان': 'events/ramadan.jpg',
+  'عيد الفطر': 'events/fitr.jpg',
+  'يوم عرفة': 'arafat.jpg',
+  'عيد الأضحى': 'events/adha.jpg',
+  'يوم التأسيس': 'events/founding.jpg',
+  'اليوم الوطني': 'events/national.jpg',
+};
+const EVENT_FALLBACK = 'home-style2/events/generic.jpg';
+function eventPhoto(name) { return EVENT_PHOTOS[name] ? 'home-style2/' + EVENT_PHOTOS[name] : EVENT_FALLBACK; }
+function eventProgress(ev) {
+  if (ev.ramadanDay) return Math.max(0, Math.min(1, ev.ramadanDay / 30));
+  if (ev.days === null) return 0;
+  return Math.max(0, Math.min(1, (355 - ev.days) / 355));
+}
+function updateEventCard(now) {
+  if (!$('evT')) return;
+  const ev = eventState(now), card = $('cEv');
+  $('evT').textContent = ev.text[0];
+  $('evS').textContent = ev.text[1];
+  if (S.homeStyle !== '2') return;
+  const image = eventPhoto(ev.name);
+  card.style.backgroundImage = 'url(' + JSON.stringify(image) + '), url(' + JSON.stringify(EVENT_FALLBACK) + ')';
+  card.setAttribute('data-occasion', ev.name);
+  const ring = $('eventRing');
+  if (!ring) return;
+  ring.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="44"/><circle class="progress" cx="50" cy="50" r="44" stroke-dasharray="' + (eventProgress(ev) * 276.46).toFixed(2) + ' 276.46"/></svg><strong>' +
+    (ev.ramadanDay || (ev.days === null ? '—' : ev.days)) + '<small>' + (ev.ramadanDay ? 'رمضان' : 'يوم') + '</small></strong>';
 }
 
 function adhkarKind(now) {
@@ -463,31 +546,12 @@ function adhkarKind(now) {
   return now >= pt.fajr && now < pt.asr ? 'morning' : 'evening';
 }
 
-function arafahEvent(now) {
-  return events(now).find((ev) => ev.name === 'يوم عرفة') || { name: 'يوم عرفة', days: 0 };
-}
-function renderPhotoCards(now) {
-  const ev = arafahEvent(now), kind = adhkarKind(now);
-  const progress = Math.max(0, Math.min(1, (355 - ev.days) / 355));
-  $('cards').innerHTML =
-    '<div class="card photo-card" data-f id="cDhikr"><div class="tx"><b>' + (kind === 'morning' ? 'أذكار الصباح' : 'أذكار المساء') + '</b><span>دقيقتين مع الذكر</span></div></div>' +
-    '<div class="card photo-card" data-f id="cArt"><div class="tx"><b>اللوحة الجدارية</b><span>الحرم المكي</span></div></div>' +
-    '<div class="card photo-card" data-f id="cEv"><div class="tx"><b id="evT">يوم عرفة</b><span id="evS">' + (ev.days ? fmtDays(ev.days) : 'اليوم') + '</span></div><div class="event-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="44"/><circle class="progress" cx="50" cy="50" r="44" stroke-dasharray="' + (progress * 276.46).toFixed(2) + ' 276.46"/></svg><strong>' + ev.days + '<small>يوم</small></strong></div></div>' +
-    '<div class="card photo-card" data-f id="cMsg"><div class="tx"><b>رسالة العائلة</b><span>' + (S.msg ? '«' + esc(S.msg) + '»' : 'اضغط OK لكتابة رسالة') + '</span></div><div class="message-mark">' + svg('msg', '#e9c98a') + '</div></div>';
-  $('cDhikr').onok = () => { dhikrKind = adhkarKind(nowC()); dhikrIdx = 0; dhikrLeft = null; show('adhkar'); };
-  $('cArt').onok = () => show('pick');
-  $('cEv').onok = () => openModal('<h2>المناسبات القادمة</h2>' + events(nowC()).map((item) =>
-    '<p>' + esc(item.name) + ' · ' + (item.days ? fmtDays(item.days) : 'اليوم') + '</p>').join('') +
-    '<div class="mbtns" id="eventButtons"></div>', () => $('eventButtons').appendChild(btn('حسنًا', true, closeModal)));
-  $('cMsg').onok = editMessage;
-}
 function applyHomeStyle() {
   $('home').classList.toggle('style2', S.homeStyle === '2');
 }
 function renderCards() {
   const box = $('cards');
   const now = nowC();
-  if (S.homeStyle === '2') { renderPhotoCards(now); return; }
   const cur = findItem(S.cur);
   const ev = eventText(now);
   const kind = adhkarKind(now);
@@ -496,11 +560,33 @@ function renderCards() {
     '<div class="card" data-f id="cArt"><div class="ic th" id="cArtImg"></div><div class="tx"><b>اللوحة الجدارية</b><span>' + esc(cur ? cur.name : '') + '</span></div></div>' +
     '<div class="card" data-f id="cEv"><div class="ic" style="background:rgba(52,211,153,.14)">' + svg('cal', '#34d399') + '</div><div class="tx"><b id="evT">' + esc(ev[0]) + '</b><span id="evS">' + esc(ev[1]) + '</span></div></div>' +
     '<div class="card" data-f id="cMsg"><div class="ic" style="background:rgba(143,176,255,.16)">' + svg('msg', '#8fb0ff') + '</div><div class="tx"><b>رسالة العائلة</b><span>' + (S.msg ? '«' + esc(S.msg) + '»' : 'اضغط OK لكتابة رسالة') + '</span></div></div>';
-  if (cur) itemSrc(cur, 320, 180).then((src) => { const el = $('cArtImg'); if (el) el.innerHTML = '<img src="' + src + '" style="object-position:' + (cur.pos || '50% 50%') + '">'; });
+  if (S.homeStyle === '2') {
+    Array.prototype.forEach.call(box.children, (card) => card.classList.add('photo-card'));
+    const ring = document.createElement('div');
+    ring.className = 'event-ring'; ring.id = 'eventRing';
+    $('cEv').appendChild(ring);
+    const mark = document.createElement('div');
+    mark.className = 'message-mark'; mark.innerHTML = svg('msg', '#e9c98a');
+    $('cMsg').appendChild(mark);
+  }
+  const artCard = $('cArt'), artThumb = $('cArtImg');
+  if (cur) itemSrc(cur, S.homeStyle === '2' ? 800 : 320, S.homeStyle === '2' ? 450 : 180).then((src) => {
+    // A late gallery render must not overwrite a newer selection.
+    if ($('cArt') !== artCard || findItem(S.cur).id !== cur.id) return;
+    const img = document.createElement('img');
+    img.src = src; img.style.objectPosition = cur.pos || '50% 50%';
+    artThumb.appendChild(img);
+    if (S.homeStyle === '2') {
+      artCard.style.backgroundImage = 'url(' + JSON.stringify(src) + '), url(' + JSON.stringify(EVENT_FALLBACK) + ')';
+      artCard.style.backgroundPosition = cur.pos || '50% 50%';
+    }
+  });
+  updateEventCard(now);
   $('cDhikr').onok = () => { dhikrKind = adhkarKind(nowC()); dhikrIdx = 0; dhikrLeft = null; show('adhkar'); };
   $('cArt').onok = () => show('pick');
-  $('cEv').onok = () => { evIdx++; const t = eventText(nowC()); $('evT').textContent = t[0]; $('evS').textContent = t[1]; };
+  $('cEv').onok = () => { evIdx++; updateEventCard(nowC()); };
   $('cMsg').onok = editMessage;
+  applyPrayerWidgetSize();
 }
 
 function renderHomeBg() {
@@ -561,6 +647,7 @@ function tickHome() {
   $('clk').innerHTML = fmtTime(now) + ap;
   $('dates').innerHTML = gregText(now) + ' · <span>' + hijriText(now) + '</span>';
   renderPray(now);
+  updateEventCard(now);
   renderWeather();
   renderNet();
 }
@@ -763,6 +850,8 @@ function renderDhikrTabs() {
 // ===================== الإعدادات =====================
 const OPTS = {
   homeStyle: { label: 'شكل الشاشة الرئيسية', hint: 'اختر مظهر الشاشة الرئيسية', values: () => ['1', '2'], text: (v) => v === '2' ? 'الستايل 2' : 'الستايل 1' },
+  prayerWidth: { label: 'عرض ويدجت الصلاة', hint: 'يتكيف مع مساحة الشاشة', values: () => WIDGET_SIZES, text: (v) => WIDGET_LABELS[widgetSize(v)] },
+  prayerHeight: { label: 'طول ويدجت الصلاة', hint: 'حجم النص والمساحة العمودية', values: () => WIDGET_SIZES, text: (v) => WIDGET_LABELS[widgetSize(v)] },
   city: { label: 'المدينة', hint: 'للصلاة والطقس', values: () => [S.city], text: () => { const c = city(); return c.name + '، ' + c.country; }, open: () => chooseCity() },
   method: { label: 'طريقة حساب الصلاة', short: 'طريقة الحساب', hint: 'التلقائي حسب دولة المدينة', values: () => ['auto'].concat(Object.keys(METHODS)),
     text: (v) => (v === 'auto' || !METHODS[v] ? 'تلقائي: ' + METHODS[city().method][0] : METHODS[v][0]) },
@@ -791,6 +880,7 @@ function cycle(k, d) {
   S[k] = vals[(i + d + vals.length) % vals.length];
   save();
   if (k === 'homeStyle') applyHomeStyle();
+  if (k === 'prayerWidth' || k === 'prayerHeight' || k === 'homeStyle') applyPrayerWidgetSize();
   if (k === 'adhanSound' && !S.adhanSound) AdhanSound.stop();
   if (k === 'alert' && S.alert === 'off') AdhanSound.stop();
   if (k === 'city') { loadWeather(); }

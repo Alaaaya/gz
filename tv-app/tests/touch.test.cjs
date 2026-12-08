@@ -6,7 +6,7 @@ const src = fs.readFileSync(__dirname + '/../assets/app.js', 'utf8');
 const css = fs.readFileSync(__dirname + '/../assets/touch.css', 'utf8');
 let compact;
 const stage = {style: {}, classList: {toggle(k,v) {compact=v;}}};
-const ctx = {stage, window: {innerWidth: 412, innerHeight: 732}};
+const ctx = {requestAnimationFrame() {}, applyPrayerWidgetSize() {},stage, window: {innerWidth: 412, innerHeight: 732}};
 vm.createContext(ctx);
 vm.runInContext(src.slice(src.indexOf('function fit()'), src.indexOf("window.addEventListener('resize', fit)")), ctx);
 ctx.fit();
