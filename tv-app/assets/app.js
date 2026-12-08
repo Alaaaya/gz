@@ -19,7 +19,7 @@ const CATS = ['الكل', 'إسلامية', 'صحراء وطبيعة', 'تراث
 // ===================== الإعدادات =====================
 const DEF = {
   city: 'de-arrahma-mulheim', place: null, cityOk: true, method: 'auto', asr: 'auto', clock: 'city', h24: false, hijriAdj: 0,
-  interval: 15, source: 'الكل', plate: 'small', motion: true, nightDim: true,
+  homeStyle: '1', interval: 15, source: 'الكل', plate: 'small', motion: true, nightDim: true,
   idle: 5, alert: 'both', sound: true, adhanSound: true, adhanVoice: 0, msg: '', favs: null, cur: null,
 };
 const S = (function () {
@@ -405,8 +405,8 @@ function renderPray(now) {
   const c = city();
   const np = nextPrayer(c, now, popt(c));
   const pt = todayPT(now);
-  const row = Object.keys(PNAMES).map((k) => '<div class="' + (np && k === np.key && np.time.getDate() === now.getDate() ? 'on' : '') + '">' + PNAMES[k] + '<b>' + fmtTime(pt[k]) + '</b></div>').join('');
-  $('pray').innerHTML = '<div class="k">الصلاة القادمة · ' + esc(c.name) + (c.id === Mawaqit.placeId ? ' · ' + (Mawaqit.times(startOfDay(now), c) ? 'MAWAQIT' : 'حساب محلي') : '') + '</div>' +
+  const row = Object.keys(PNAMES).map((k) => '<div class="' + (np && k === np.key && (S.homeStyle === '2' || np.time.getDate() === now.getDate()) ? 'on' : '') + '">' + PNAMES[k] + '<b>' + fmtTime(pt[k]) + '</b></div>').join('');
+  $('pray').innerHTML = '<div class="k">الصلاة القادمة · ' + esc(S.homeStyle === '2' && c.id === Mawaqit.placeId ? 'جامع الرحمة · مولهايم' : c.name) + (c.id === Mawaqit.placeId ? ' · ' + (Mawaqit.times(startOfDay(now), c) ? 'MAWAQIT' : 'حساب محلي') : '') + '</div>' +
     (np ? '<div class="n">' + np.name + ' ' + fmtTime(np.time) + '</div><div class="c">' + fmtLeft(np.minutes) + '</div>' : '') +
     '<div class="row">' + row + '</div>';
   return np;
@@ -449,9 +449,29 @@ function adhkarKind(now) {
   return now >= pt.fajr && now < pt.asr ? 'morning' : 'evening';
 }
 
+function arafahEvent(now) {
+  return events(now).find((ev) => ev.name === 'يوم عرفة') || { name: 'يوم عرفة', days: 0 };
+}
+function renderPhotoCards(now) {
+  const ev = arafahEvent(now), kind = adhkarKind(now);
+  const progress = Math.max(0, Math.min(1, (355 - ev.days) / 355));
+  $('cards').innerHTML =
+    '<div class="card photo-card" data-f id="cDhikr"><div class="tx"><b>' + (kind === 'morning' ? 'أذكار الصباح' : 'أذكار المساء') + '</b><span>دقيقتين مع الذكر</span></div></div>' +
+    '<div class="card photo-card" data-f id="cArt"><div class="tx"><b>اللوحة الجدارية</b><span>الحرم المكي</span></div></div>' +
+    '<div class="card photo-card" data-f id="cEv"><div class="tx"><b id="evT">يوم عرفة</b><span id="evS">' + (ev.days ? fmtDays(ev.days) : 'اليوم') + '</span></div><div class="event-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="44"/><circle class="progress" cx="50" cy="50" r="44" stroke-dasharray="' + (progress * 276.46).toFixed(2) + ' 276.46"/></svg><strong>' + ev.days + '<small>يوم</small></strong></div></div>' +
+    '<div class="card photo-card" data-f id="cMsg"><div class="tx"><b>رسالة العائلة</b><span>' + (S.msg ? '«' + esc(S.msg) + '»' : 'اضغط OK لكتابة رسالة') + '</span></div><div class="message-mark">' + svg('msg', '#e9c98a') + '</div></div>';
+  $('cDhikr').onok = () => { dhikrKind = adhkarKind(nowC()); dhikrIdx = 0; dhikrLeft = null; show('adhkar'); };
+  $('cArt').onok = () => show('pick');
+  $('cEv').onok = () => { evIdx++; const t = eventText(nowC()); $('evT').textContent = t[0]; $('evS').textContent = t[1]; };
+  $('cMsg').onok = editMessage;
+}
+function applyHomeStyle() {
+  $('home').classList.toggle('style2', S.homeStyle === '2');
+}
 function renderCards() {
   const box = $('cards');
   const now = nowC();
+  if (S.homeStyle === '2') { renderPhotoCards(now); return; }
   const cur = findItem(S.cur);
   const ev = eventText(now);
   const kind = adhkarKind(now);
@@ -726,6 +746,7 @@ function renderDhikrTabs() {
 
 // ===================== الإعدادات =====================
 const OPTS = {
+  homeStyle: { label: 'شكل الشاشة الرئيسية', hint: 'اختر مظهر الشاشة الرئيسية', values: () => ['1', '2'], text: (v) => v === '2' ? 'الستايل 2' : 'الستايل 1' },
   city: { label: 'المدينة', hint: 'للصلاة والطقس', values: () => [S.city], text: () => { const c = city(); return c.name + '، ' + c.country; }, open: () => chooseCity() },
   method: { label: 'طريقة حساب الصلاة', short: 'طريقة الحساب', hint: 'التلقائي حسب دولة المدينة', values: () => ['auto'].concat(Object.keys(METHODS)),
     text: (v) => (v === 'auto' || !METHODS[v] ? 'تلقائي: ' + METHODS[city().method][0] : METHODS[v][0]) },
@@ -753,6 +774,7 @@ function cycle(k, d) {
   if (i < 0) i = 0;
   S[k] = vals[(i + d + vals.length) % vals.length];
   save();
+  if (k === 'homeStyle') applyHomeStyle();
   if (k === 'adhanSound' && !S.adhanSound) AdhanSound.stop();
   if (k === 'alert' && S.alert === 'off') AdhanSound.stop();
   if (k === 'city') { loadWeather(); }
@@ -796,7 +818,7 @@ function renderSettings() {
 const SCREENS = {
   home: {
     enter() {
-      tickHome(); renderApps(); renderCards(); renderHomeBg();
+      applyHomeStyle(); tickHome(); renderApps(); renderCards(); renderHomeBg();
       if (!lastFocus.home) lastFocus.home = $('apps').firstChild; // أول مرة: على أول تطبيق
     },
   },
