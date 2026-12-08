@@ -462,7 +462,9 @@ function renderPhotoCards(now) {
     '<div class="card photo-card" data-f id="cMsg"><div class="tx"><b>رسالة العائلة</b><span>' + (S.msg ? '«' + esc(S.msg) + '»' : 'اضغط OK لكتابة رسالة') + '</span></div><div class="message-mark">' + svg('msg', '#e9c98a') + '</div></div>';
   $('cDhikr').onok = () => { dhikrKind = adhkarKind(nowC()); dhikrIdx = 0; dhikrLeft = null; show('adhkar'); };
   $('cArt').onok = () => show('pick');
-  $('cEv').onok = () => { evIdx++; const t = eventText(nowC()); $('evT').textContent = t[0]; $('evS').textContent = t[1]; };
+  $('cEv').onok = () => openModal('<h2>المناسبات القادمة</h2>' + events(nowC()).map((item) =>
+    '<p>' + esc(item.name) + ' · ' + (item.days ? fmtDays(item.days) : 'اليوم') + '</p>').join('') +
+    '<div class="mbtns" id="eventButtons"></div>', () => $('eventButtons').appendChild(btn('حسنًا', true, closeModal)));
   $('cMsg').onok = editMessage;
 }
 function applyHomeStyle() {

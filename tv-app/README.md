@@ -1,4 +1,4 @@
-This private Android TV build keeps package com.naif.homescreen and uses version 1.2.3, code 7. The bundled UI keeps the original app design and other cities.
+This private Android TV build keeps package com.naif.homescreen and uses version 1.2.4, code 8. The original home style stays the default. Settings can switch to a photo-card home style with a wider prayer panel. The choice is stored locally and survives restarts. Other cities are unaffected.
 
 The default mosque is جامع الرحمة - مولهايم. The fixed MAWAQIT source is https://mawaqit.net/de/m/arrahma-mulheim with its exact canonical redirect allowed. Dated calendar rows take precedence over the public page's sometimes stale daily times. The full calendar is cached locally. The app refreshes at launch, on return to foreground, on connectivity restoration, every fifteen minutes, and after the Berlin calendar date changes. The existing astronomical calculation remains available if there is no usable cached calendar. A calendar is never reused in another year.
 
