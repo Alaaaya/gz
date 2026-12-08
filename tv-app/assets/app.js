@@ -85,8 +85,13 @@ const hijriText = (d) => { const h = hij(d); return h.d + ' ' + HIJRI_MONTHS[h.m
 const stage = $('stage');
 function fit() {
   const W = window.innerWidth, H = window.innerHeight;
-  const s = Math.min(W / 1920, H / 1080);
-  stage.style.transform = 'translate(' + ((W - 1920 * s) / 2) + 'px,' + ((H - 1080 * s) / 2) + 'px) scale(' + s + ')';
+  const compact = W < 900 && H > W * 0.75;
+  stage.classList.toggle('compact', compact);
+  const width = compact ? 600 : 1920;
+  const s = compact ? W / width : Math.min(W / width, H / 1080);
+  stage.style.width = width + 'px';
+  stage.style.height = (compact ? H / s : 1080) + 'px';
+  stage.style.transform = 'translate(' + ((W - width * s) / 2) + 'px,' + (compact ? 0 : (H - 1080 * s) / 2) + 'px) scale(' + s + ')';
 }
 window.addEventListener('resize', fit);
 fit();
@@ -135,13 +140,17 @@ function setFocus(el) {
 /** يحرّك القائمة الطويلة حتى يظهر العنصر المختار */
 function keepVisible(el) {
   let box = el.parentElement;
-  while (box && !box.classList.contains('scroll') && !box.classList.contains('mscroll')) box = box.parentElement;
-  if (!box) return;
-  let top = 0, n = el;
-  while (n && n !== box) { top += n.offsetTop; n = n.offsetParent; if (n && !box.contains(n)) break; }
-  const h = el.offsetHeight, view = box.clientHeight;
-  if (top - 20 < box.scrollTop) box.scrollTop = Math.max(0, top - 20);
-  else if (top + h + 20 > box.scrollTop + view) box.scrollTop = top + h + 20 - view;
+  while (box && box !== stage) {
+    if (box.classList.contains('scroll') || box.classList.contains('mscroll') ||
+        box.classList.contains('mbox') || box.id === 'home') {
+      const r = el.getBoundingClientRect(), v = box.getBoundingClientRect();
+      const scale = v.height / box.offsetHeight || 1;
+      const top = (r.top - v.top) / scale, bottom = (r.bottom - v.top) / scale;
+      if (top < 14) box.scrollTop += top - 14;
+      else if (bottom > box.clientHeight - 14) box.scrollTop += bottom - box.clientHeight + 14;
+    }
+    box = box.parentElement;
+  }
 }
 function move(dir) {
   const list = focusables();
@@ -226,6 +235,7 @@ window.TVApp = { back: back };
 
 // مؤشر ريموت LG (Magic Remote) والفأرة
 stage.addEventListener('mouseover', (e) => {
+  if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
   const el = e.target.closest ? e.target.closest('[data-f]') : null;
   if (el && scope().contains(el) && el !== focused) setFocus(el);
 });
@@ -233,9 +243,13 @@ stage.addEventListener('click', (e) => {
   lastInput = Date.now();
   if (modalOpen === 'adhan') { closeAdhan(); return; }
   if (screen === 'art' && !modalOpen) { show('home'); return; }
+  const backLink = e.target.closest && e.target.closest('.back');
+  if (backLink && scope().contains(backLink)) { back(); return; }
   const el = e.target.closest ? e.target.closest('[data-f]') : null;
   if (el && scope().contains(el)) { setFocus(el); if (el.tagName !== 'INPUT') activate(el); }
 });
+stage.addEventListener('touchstart', () => { lastInput = Date.now(); }, { passive: true });
+stage.addEventListener('touchmove', () => { lastInput = Date.now(); }, { passive: true });
 document.addEventListener('mousemove', () => { lastInput = Date.now(); });
 
 // ===================== الرئيسية =====================

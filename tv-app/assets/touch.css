@@ -1,0 +1,53 @@
+/* Native scrolling for touch, wheel and remote focus. */
+html, body { overflow: auto; }
+.scroll, .mscroll, .mbox {
+  overflow-x: hidden; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+.mbox { max-height: 1000px; }
+[data-f], .back { cursor: pointer; }
+#stage.compact { width: 600px; }
+.compact #home { overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding: 24px 28px 40px; }
+.compact #home > .top,
+.compact #home > .clock,
+.compact #home > .pray,
+.compact #home > .sec,
+.compact #home > .hint { position: relative; top: auto !important; right: auto; left: auto; bottom: auto; margin-bottom: 30px; }
+.compact #home > .top { flex-wrap: wrap; }
+.compact .hello { font-size: 30px; margin-bottom: 16px; }
+.compact .chips { flex-wrap: wrap; }
+.compact .chip { font-size: 20px; }
+.compact .clock .t { font-size: 110px; }
+.compact .clock .d { font-size: 24px; }
+.compact #home .pray { width: 100%; padding: 24px; }
+.compact #home .pray .k { font-size: 20px; white-space: normal; }
+.compact #home .pray .n { font-size: 44px; }
+.compact #home .pray .row { height: auto; padding: 12px 0; }
+.compact .apps { display: grid; grid-template-columns: repeat(3, 1fr); grid-gap: 26px 18px; }
+.compact .apps .app { width: auto; margin: 0; }
+.compact .now { display: grid; grid-template-columns: 1fr; grid-gap: 24px; }
+.compact .now .card { width: 100%; margin: 0; min-height: 150px; }
+.compact .page h1 { top: 30px; right: 28px; font-size: 36px; }
+.compact .page p.sub { top: 90px; right: 28px; left: 28px; font-size: 21px; }
+.compact .back { top: 38px; left: 28px; font-size: 20px; }
+.compact .scroll { top: 200px; right: 18px; left: 18px; bottom: 24px; padding: 16px; }
+.compact #sscroll { top: 145px !important; bottom: 16px !important; }
+.compact .sgrid { grid-gap: 22px; }
+.compact .sgrid .row { min-height: 112px; height: auto; padding: 18px; flex-wrap: wrap; }
+.compact .sgrid .row .l { width: 100%; font-size: 24px; }
+.compact .sgrid .row .l small { font-size: 19px; }
+.compact .sgrid .row .v { max-width: 100%; font-size: 23px; margin-top: 6px; white-space: normal; }
+.compact .tabs { top: 135px; right: 28px; left: 28px; overflow-x: auto; padding: 8px; }
+.compact .tabs span { padding: 8px 16px; }
+.compact .grid, .compact .agrid { grid-template-columns: repeat(2, 1fr); }
+.compact .opts { bottom: 10px; right: 28px; left: 28px; overflow-x: auto; }
+.compact #pscroll { bottom: 90px; }
+.compact .mbox { min-width: 0; width: 550px; max-width: 94%; max-height: 90%; padding: 28px; }
+.compact .mbox h2 { font-size: 30px; }
+.compact .mbox p { font-size: 22px; }
+.compact .mscroll { width: 100%; max-height: 390px; }
+.compact .cgrid { grid-template-columns: 1fr; grid-gap: 20px; }
+.compact .cgrid span { font-size: 25px; padding: 22px 14px; white-space: normal; }
+.compact .mbtns { flex-wrap: wrap; }
+.compact .mbtn { font-size: 23px; padding: 16px 20px; margin-bottom: 16px; }
